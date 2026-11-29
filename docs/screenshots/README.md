@@ -4,10 +4,7 @@ Screenshots of the current Electron interface on macOS, using fictional projects
 
 These are captures of `dist/index.html` built from the repository’s actual `src/ui` code. The layout, typography, colors, controls, and dialogs come from the app. A separate Electron entry point supplies synthetic state through a mock preload bridge; it never starts the production main process. Network requests are blocked, and application data goes to a temporary directory. Actions such as run, delete, merge, refresh, and save are inert.
 
-No installed app, sign-in, API key, real repository scan, market-data request, or scheduled command is needed. Example stock prices, allowance percentages, balances, and positions are illustrative. There are no AI-generated interface images.
-
-Captured from version **0.2.2**, source revision `a3fb6d9`.
-
+No installed app or live git fetch is required. Names, branches, and counts are sample data. These are screenshots of the built UI, not generated artwork.
 
 ## Menu-bar icons and views
 
