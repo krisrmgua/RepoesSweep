@@ -1,6 +1,6 @@
 # Menu-bar gallery
 
-Every icon/capsule is produced by the app’s real drawing functions. Sample values are fictional. Labeled sheets enlarge rendered PNGs 2×; the combined TokenPulse strip retains its original Retina pixels. No account data, credentials, private repository data, job state, or live prices are read. The entry point never starts the production backend and blocks network requests.
+Each mark is drawn by the app’s tray-icon code. The sheet shows a green diamond when clones are clean and a gray diamond when repository work remains, on dark and light menu bars. Sample labels are fictional. The capture entry point does not start the production backend and blocks network requests.
 
 ## Regenerate only menu-bar previews
 

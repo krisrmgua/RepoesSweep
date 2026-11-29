@@ -8,63 +8,9 @@ module.exports = {
   "maxHeight": 720,
   "state": {
     "repos": [
-      {
-        "name": "atlas/api",
-        "path": "/Users/demo/projects/atlas/api",
-        "branch": "main",
-        "primary": "main",
-        "behind": 4,
-        "gone": false,
-        "cleanupBranches": [
-          "feat/request-tracing"
-        ],
-        "remoteBranches": [
-          {
-            "name": "feat/request-tracing",
-            "merged": false,
-            "mine": true,
-            "hasOpenMR": true
-          },
-          {
-            "name": "fix/cache-ttl",
-            "merged": true,
-            "mine": true,
-            "hasOpenMR": false
-          }
-        ],
-        "dirtyCount": 0
-      },
-      {
-        "name": "atlas/web",
-        "path": "/Users/demo/projects/atlas/web",
-        "branch": "main",
-        "primary": "main",
-        "behind": 2,
-        "gone": false,
-        "cleanupBranches": [
-          "fix/navigation"
-        ],
-        "remoteBranches": [
-          {
-            "name": "fix/navigation",
-            "merged": true,
-            "mine": true,
-            "hasOpenMR": false
-          }
-        ],
-        "dirtyCount": 0
-      },
-      {
-        "name": "atlas/worker",
-        "path": "/Users/demo/projects/atlas/worker",
-        "branch": "feat/old-task",
-        "primary": "main",
-        "behind": 0,
-        "gone": true,
-        "cleanupBranches": [],
-        "remoteBranches": [],
-        "dirtyCount": 0
-      }
+      {name:'atlas-web',path:'/Users/demo/projects/atlas-web',branch:'main',primary:'main',behind:3,gone:false,dirtyCount:0,cleanupBranches:['feat/old-menu'],remoteBranches:[{name:'feat/navigation',merged:true,mine:true,hasOpenMR:false}]},
+      {name:'service-api',path:'/Users/demo/projects/service-api',branch:'main',primary:'main',behind:1,gone:false,dirtyCount:0,cleanupBranches:[],remoteBranches:[{name:'feat/auth',merged:false,mine:true,hasOpenMR:true}]},
+      {name:'docs-site',path:'/Users/demo/projects/docs-site',branch:'main',primary:'main',behind:0,gone:false,dirtyCount:0,cleanupBranches:['fix/old-links'],remoteBranches:[]}
     ],
     "prefs": {
       "greenForPassing": true,
@@ -122,11 +68,6 @@ module.exports = {
   ]
 };
 
-module.exports.state.repos = [
- {name:'atlas-web',path:'/Users/demo/projects/atlas-web',branch:'main',primary:'main',behind:3,gone:false,dirtyCount:0,cleanupBranches:['feat/old-menu'],remoteBranches:[{name:'feat/navigation',merged:true,mine:true,hasOpenMR:false}]},
- {name:'service-api',path:'/Users/demo/projects/service-api',branch:'main',primary:'main',behind:1,gone:false,dirtyCount:0,cleanupBranches:[],remoteBranches:[{name:'feat/auth',merged:false,mine:true,hasOpenMR:true}]},
- {name:'docs-site',path:'/Users/demo/projects/docs-site',branch:'main',primary:'main',behind:0,gone:false,dirtyCount:0,cleanupBranches:['fix/old-links'],remoteBranches:[]}
-];
 module.exports.shots.push(
  {name:'updates-filter',caption:'Updates filter shows only out-of-date repositories.',action:'document.querySelector("#back").click();document.querySelector("[data-filter=updates]").click();',check:'document.querySelectorAll(".repo-work-card").length===2 && document.querySelectorAll("[data-act=clean]").length===0 && document.querySelectorAll("[data-act=deleteBranch]").length===0'},
  {name:'cleanup-filter',caption:'Cleanup filter shows local branches and repository-scoped Clean actions.',action:'document.querySelector("[data-filter=cleanup]").click();',check:'document.querySelectorAll(".repo-work-card").length===2 && document.querySelectorAll("[data-act=clean]").length===2 && !document.querySelector("[data-act=pull]")'},
