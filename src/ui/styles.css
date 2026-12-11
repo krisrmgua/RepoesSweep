@@ -648,15 +648,22 @@ button.danger {
   inset: 0;
   z-index: 40;
   display: flex;
-  align-items: center;
+  /* safe center: when the card is taller than the window, start at the top
+     instead of clipping both ends, so the title and buttons stay reachable */
+  align-items: safe center;
   justify-content: center;
   padding: 16px;
+  overflow-y: auto;
   background: rgba(4, 8, 18, 0.72);
   backdrop-filter: blur(6px);
 }
 
 .confirm-card {
   width: min(320px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -665,21 +672,43 @@ button.danger {
 }
 
 .confirm-card h2 {
+  flex-shrink: 0;
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 650;
   word-break: break-word;
 }
 
-.confirm-card p {
-  margin: 0;
+.confirm-body {
+  /* long branch lists scroll inside the card instead of pushing the buttons off screen */
+  min-height: 0;
+  max-height: min(300px, 45vh);
+  overflow-y: auto;
+  padding-right: 4px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.45;
   word-break: break-word;
 }
 
+.confirm-body p {
+  margin: 0;
+}
+
+.confirm-list {
+  margin: 8px 0 0;
+  padding-left: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.confirm-list li {
+  overflow-wrap: anywhere;
+}
+
 .confirm-actions {
+  flex-shrink: 0;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
