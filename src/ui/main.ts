@@ -83,11 +83,11 @@ function outdated(s: PanelState): RepoStatus[] {
   return s.repos.filter((r) => r.behind > 0 || r.gone);
 }
 
-/** Names the local branches that are not merged yet, so the confirm dialog can say what -D loses. */
-function unmergedNote(repo: RepoStatus): string {
+/** One line per local branch for the confirm dialog; unmerged ones say so, since -D loses their commits. */
+function branchLines(repo: RepoStatus): string[] {
   const merged = new Set([...(repo.cleanupMerged ?? []), ...(repo.cleanupSquashMerged ?? [])]);
-  const unmerged = repo.cleanupBranches.filter(name => !merged.has(name));
-  return unmerged.length ? ` Not merged into ${repo.primary ?? "main"} yet: ${unmerged.join(", ")}.` : "";
+  const primary = repo.primary ?? "main";
+  return repo.cleanupBranches.map(name => (merged.has(name) ? name : `${name} (not merged into ${primary} yet)`));
 }
 
 function cleanup(s: PanelState): RepoStatus[] {
@@ -147,6 +147,8 @@ function renderUpdateBar(s: PanelState): void {
 function askConfirm(opts: {
   title: string;
   message: string;
+  /** Shown one per line under the message. */
+  items?: string[];
   confirmLabel: string;
   danger: boolean;
 }): Promise<boolean> {
@@ -158,7 +160,20 @@ function askConfirm(opts: {
 
   closeConfirm?.(false);
   title.textContent = opts.title;
-  message.textContent = opts.message;
+  message.replaceChildren();
+  const text = document.createElement("p");
+  text.textContent = opts.message;
+  message.append(text);
+  if (opts.items?.length) {
+    const list = document.createElement("ul");
+    list.className = "confirm-list";
+    for (const item of opts.items) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      list.append(li);
+    }
+    message.append(list);
+  }
   ok.textContent = opts.confirmLabel;
   ok.className = opts.danger ? "danger" : "primary";
   root.classList.remove("hidden");
@@ -314,10 +329,11 @@ async function handleAction(act: string, el: HTMLElement): Promise<void> {
         ? repo.linkedWorktree
           ? "Removes this detached worktree from disk. The main checkout stays as it is. Refuses if the worktree has uncommitted files. Nothing on the remote changes."
           : `Checks out ${primary}, then pulls. Local edits are stashed first if checkout needs a clean tree. Nothing on the remote changes.`
-        : `${repo.cleanupPrimaryElsewhere ? "Keeps this worktree on its current branch and leaves the primary worktree unchanged." : `Checks out ${primary}, then pulls after cleanup.`} Force-deletes ${plural(repo.cleanupBranches.length, "local branch", "local branches")} (${repo.cleanupBranches.join(", ")}) with git branch -D. Unmerged commits on those branches are lost. Branches in use by worktrees are kept. Nothing on the remote changes.${unmergedNote(repo)}`;
+        : `${repo.cleanupPrimaryElsewhere ? "Keeps this worktree on its current branch and leaves the primary worktree unchanged." : `Checks out ${primary}, then pulls after cleanup.`} Force-deletes ${plural(repo.cleanupBranches.length, "local branch", "local branches")} listed below with git branch -D. Unmerged commits on those branches are lost. Branches in use by worktrees are kept. Nothing on the remote changes.`;
       const ok = await askConfirm({
         title: `Clean ${repo.name}?`,
         message,
+        items: detached ? undefined : branchLines(repo),
         confirmLabel: "Clean",
         danger: true,
       });
