@@ -1,9 +1,6 @@
 /** Polls GitHub tags for a newer published app version. */
 
-export type AppUpdate = {
-  version: string;
-  url: string;
-};
+import type { AppUpdate } from "./types";
 
 const CHECK_MS = 6 * 60 * 60 * 1000;
 const TIMEOUT_MS = 12_000;

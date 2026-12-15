@@ -16,7 +16,7 @@ labels: bug
 
 ## Environment
 
-- macOS version:
+- OS and version (macOS, Windows or Linux):
 - Repoes Sweep commit or install date:
 - `git --version`:
 
