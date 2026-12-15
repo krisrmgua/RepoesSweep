@@ -325,7 +325,10 @@ async function handleAction(act: string, el: HTMLElement): Promise<void> {
       if (!repo) return;
       const primary = repo.primary ?? "the primary branch";
       const detached = repo.error === "detached HEAD";
-      const message = detached
+      const gone = Boolean(repo.cleanableWorktree);
+      const message = gone
+        ? `Removes this worktree from disk. Its branch ${repo.branch} is gone on origin and already on ${primary}. Refuses if the worktree has uncommitted files. Force-deletes ${repo.branch} with git branch -D (its commits are on ${primary}). Nothing on the remote changes.`
+        : detached
         ? repo.linkedWorktree
           ? "Removes this detached worktree from disk. The main checkout stays as it is. Refuses if the worktree has uncommitted files. Nothing on the remote changes."
           : `Checks out ${primary}, then pulls. Local edits are stashed first if checkout needs a clean tree. Nothing on the remote changes.`
@@ -333,7 +336,7 @@ async function handleAction(act: string, el: HTMLElement): Promise<void> {
       const ok = await askConfirm({
         title: `Clean ${repo.name}?`,
         message,
-        items: detached ? undefined : branchLines(repo),
+        items: detached || gone ? undefined : branchLines(repo),
         confirmLabel: "Clean",
         danger: true,
       });
@@ -435,7 +438,7 @@ function renderOverview(s: PanelState): string {
     if (repo.empty) return false;
     const update = repo.behind > 0 || repo.gone;
     const detached = repo.error === "detached HEAD";
-    const local = repo.cleanupBranches.length > 0;
+    const local = repo.cleanupBranches.length > 0 || Boolean(repo.cleanableWorktree);
     const remote = s.prefs.showRemoteBranches && listed(repo,s.prefs).length > 0;
     return repoFilter === "updates" ? update : repoFilter === "cleanup" ? local || detached : repoFilter === "remote" ? remote : update || local || remote || Boolean(repo.error);
   });
@@ -449,7 +452,7 @@ function renderOverview(s: PanelState): string {
     if (repo.protectedCleanupBranches?.length && (repoFilter === "all" || repoFilter === "cleanup")) tasks.push(`<div class="worktree-note">Kept for worktrees: ${escapeHtml(repo.protectedCleanupBranches.join(", "))}</div>`);
     if (repo.error === "detached HEAD") tasks.push(`<div class="work-task"><span class="task-icon tone-warn">${ICONS.cleanup}</span><span class="task-description"><span class="task-label">Detached HEAD.</span> ${repo.linkedWorktree ? "Removes this worktree." : "Checks out the primary branch."}</span><div class="task-actions"><button class="inline" data-act="clean" data-path="${path}">Clean</button></div></div>`);
     else if (repo.error) tasks.push(`<div class="repo-error" role="status">${escapeHtml(repo.error)}</div>`);
-    if (update && (repoFilter === "all" || repoFilter === "updates")) tasks.push(`<div class="work-task"><span class="task-icon tone-warn">${ICONS.outdated}</span><span class="task-description">${repo.gone ? "Remote branch gone" : `Behind ${plural(repo.behind,"commit")}`}</span><div class="task-actions">${!repo.gone ? `<button class="inline primary" data-act="pull" data-path="${path}">Pull</button>` : ""}<button class="inline" data-act="pullFix" data-path="${path}">Pull &amp; Fix</button></div></div>`);
+    if (update && (repoFilter === "all" || repoFilter === "updates")) tasks.push(`<div class="work-task"><span class="task-icon tone-warn">${ICONS.outdated}</span><span class="task-description">${repo.gone ? "Remote branch gone" : `Behind ${plural(repo.behind,"commit")}`}</span><div class="task-actions">${!repo.gone ? `<button class="inline primary" data-act="pull" data-path="${path}">Pull</button>` : ""}<button class="inline" data-act="pullFix" data-path="${path}">Pull &amp; Fix</button>${repo.cleanableWorktree ? `<button class="inline" data-act="clean" data-path="${path}">Clean</button>` : ""}</div></div>`);
     if (repo.cleanupBranches.length && (repoFilter === "all" || repoFilter === "cleanup")) {
       const merged = new Set(repo.cleanupMerged ?? []);
       const squashed = new Set(repo.cleanupSquashMerged ?? []);

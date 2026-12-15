@@ -178,8 +178,12 @@ export class Sweeper {
   clean(paths: string[]): void {
     for (const repo of this.lookup(paths)) {
       this.enqueue(`Clean ${repo.name}`, async () => {
+        const removedWorktree = Boolean(repo.cleanableWorktree);
         const err = await clean(repo);
-        if (!err) this.markCleaned(repo);
+        if (!err && removedWorktree) {
+          // The worktree folder is gone, so its card cannot be rescanned.
+          this.repos = this.repos.filter((r) => r !== repo);
+        } else if (!err) this.markCleaned(repo);
         return err;
       });
     }
@@ -224,6 +228,7 @@ export class Sweeper {
     repo.cleanupBranches = [];
     repo.cleanupMerged = [];
     repo.cleanupSquashMerged = [];
+    repo.cleanableWorktree = false;
     if (detached) repo.error = undefined;
     if (!repo.cleanupPrimaryElsewhere) this.markPulled(repo);
   }

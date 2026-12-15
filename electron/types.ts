@@ -36,6 +36,11 @@ export interface RepoStatus {
   error?: string;
   /** This checkout is a linked worktree, not the main working tree. */
   linkedWorktree?: boolean;
+  /**
+   * Linked worktree whose branch is gone on origin, already landed on the primary
+   * branch, and has no uncommitted files. Clean removes the worktree and the branch.
+   */
+  cleanableWorktree?: boolean;
 }
 
 export interface Prefs {
