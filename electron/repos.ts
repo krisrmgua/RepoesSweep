@@ -269,6 +269,13 @@ export async function scan(
     s.cleanupPrimaryElsewhere = plan.primaryElsewhere;
   } else s.error = "Could not inspect local branch worktrees";
 
+  // A gone branch in a linked worktree is never a cleanup candidate (its branch is in use),
+  // so flag it here: Clean removes the worktree once the branch has landed on the primary.
+  if (s.gone && plan && s.dirtyCount === 0) {
+    s.linkedWorktree = await isLinkedWorktree(repo);
+    if (s.linkedWorktree) s.cleanableWorktree = await goneBranchLanded(repo, primary, br);
+  }
+
   let openMRs = new Set<string>();
   if (opts.showRemoteBranches) {
     const url = (await git(repo, "remote", "get-url", "origin"))[1];
@@ -597,6 +604,34 @@ async function cleanupPlan(repo: string, primary: string): Promise<{
   };
 }
 
+/** True when a branch's commits are on origin/<primary>, by merge or by squash. */
+async function goneBranchLanded(repo: string, primary: string, branch: string): Promise<boolean> {
+  const upstream = `origin/${primary}`;
+  if ((await git(repo, "merge-base", "--is-ancestor", `refs/heads/${branch}`, `refs/remotes/${upstream}`))[0] === 0) return true;
+  return isSquashLandedOnUpstream(repo, upstream, `refs/heads/${branch}`);
+}
+
+/**
+ * Gone, landed, clean linked worktree: remove the worktree, then delete its branch.
+ * Both steps refuse rather than force past uncommitted files or unlanded commits.
+ */
+async function removeGoneWorktree(s: RepoStatus): Promise<string | null> {
+  const main = await mainWorktreePath(s.path);
+  if (!main || realpathSafe(main) === realpathSafe(s.path)) return "refusing to remove the main checkout";
+  const primary = s.primary ?? (await primaryBranch(s.path));
+  if (!primary) return "no main/master";
+  if (!s.branch) return "detached HEAD";
+  // Check again now: the scan may be stale.
+  if (!(await goneBranchLanded(s.path, primary, s.branch))) return `${s.branch} is not on ${primary} yet`;
+  if ((await git(s.path, "status", "--porcelain"))[1].length > 0) return "worktree has uncommitted files";
+  const [rc, out] = await git(main, "worktree", "remove", s.path);
+  if (rc !== 0) return (firstLine(out) || "worktree remove failed").slice(0, 160);
+  // The branch is no longer checked out, so it can be deleted from the main checkout.
+  const [brc, bout] = await git(main, "branch", "-D", "--", s.branch);
+  if (brc !== 0 && !bout.toLowerCase().includes("not found")) return `branch ${s.branch}: ${firstLine(bout).slice(0, 100)}`;
+  return null;
+}
+
 function blockedByLocalChanges(out: string): boolean {
   const low = out.toLowerCase();
   return ["overwritten", "local changes", "uncommitted", "stash"].some((n) => low.includes(n));
@@ -730,6 +765,7 @@ async function cleanDetached(s: RepoStatus): Promise<string | null> {
 /** Deletes confirmed unused branches, retaining every branch owned by another worktree. */
 export async function clean(s: RepoStatus): Promise<string | null> {
   if (s.error === "detached HEAD") return cleanDetached(s);
+  if (s.cleanableWorktree) return removeGoneWorktree(s);
   const primary = s.primary ?? (await primaryBranch(s.path));
   if (!primary) return "no main/master";
   let plan = await cleanupPlan(s.path, primary);
