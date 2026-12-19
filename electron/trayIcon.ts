@@ -110,7 +110,7 @@ function roundCoverage(px: number, py: number, w: number, h: number, radius: num
   return Math.max(0, Math.min(1, Math.min(px, py, w - px, h - py) + 0.5));
 }
 
-/** Black 55% capsule, the same backdrop Tickr and TokenPulse use on the menu bar. */
+/** Black 55% rounded capsule drawn behind the menu-bar mark. */
 function fillBackdrop(canvas: Buffer, cw: number, ch: number): void {
   const radius = 10;
   for (let y = 0; y < ch; y++) {

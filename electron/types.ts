@@ -47,7 +47,7 @@ export interface Prefs {
   greenForPassing: boolean;
   showRemoteBranches: boolean;
   showOnlyMyRemoteBranches: boolean;
-  /** Dark rounded backdrop behind the menu-bar mark, as on the other apps. */
+  /** Dark rounded backdrop behind the menu-bar mark. */
   darkBarBackground: boolean;
   scanMinutes: number;
   openAtLogin: boolean;
