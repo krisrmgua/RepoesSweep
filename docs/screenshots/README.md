@@ -24,6 +24,8 @@ npx electron scripts/screenshots.cjs
 
 Run this on macOS with a graphical session for the same fonts and platform controls. The capture window is hidden and uses a 2× device scale. Other platforms can render different fonts and native controls. Dates and relative times are sample data and may differ when recaptured.
 
+Captures that are not in the gallery are written to `docs/screenshots/verification/`. That folder is gitignored, so verification captures are not committed.
+
 `scripts/screenshots/fixture.cjs` defines every sample and the click sequence. `preload.cjs` provides the isolated mock bridge. `manifest.json` lists each image, its purpose, and its pixel size. Do not replace the fixture bridge with the production preload when capturing public documentation.
 
 ## Views
