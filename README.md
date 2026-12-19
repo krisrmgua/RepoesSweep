@@ -258,7 +258,7 @@ npm start       # build, then run Electron against dist/
 | `electron/` | Main process: tray, panel window, git model, job queue, prefs |
 | `src/ui/` | Panel HTML, CSS, and TypeScript |
 | `assets/mark/` | Menu-bar mark layers (wings, diamond, outline, check), copied from `menubar/Resources/` at build |
-| `scripts/` | `install.sh` (macOS), `install.ps1` (Windows), `copy-mark.mjs` |
+| `scripts/` | `install.sh` (macOS), `install.ps1` (Windows), `copy-mark.mjs` (copies the menu-bar icons into `assets/mark/`), `pull-fix-selftest.mjs` and `worktree-clean-selftest.mjs` (self-tests), `screenshots.cjs` and `menu-screenshots.cjs` (documentation screenshots) |
 | `menubar/` | Legacy Swift Package Manager app (macOS only); see below |
 
 ### Legacy Swift app
@@ -292,6 +292,10 @@ The `[skip ci]` marker stops the bump job from looping on its own commit.
 ## Contributing
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md). `main` only accepts changes through a pull request.
+
+### Pull & Fix self-test
+
+Run `npm run build:electron` followed by `node scripts/pull-fix-selftest.mjs`. It uses temporary repos to check the Pull & Fix blockers.
 
 ### Cleanup regression checks
 
