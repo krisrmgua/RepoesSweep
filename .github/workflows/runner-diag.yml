@@ -1,0 +1,47 @@
+# Diagnostic run for finding 132: CodeQL drops on the repoessweep-msi self-hosted runner.
+# Manual only (workflow_dispatch). Streams memory and process stats to the job log while
+# CodeQL runs, so the evidence is kept even if the runner dies.
+name: runner-diag
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: repoessweep-msi
+    timeout-minutes: 20
+    steps:
+      - name: Start resource monitor
+        run: |
+          set -x
+          uname -a
+          nproc
+          (while true; do
+             date -u +%H:%M:%S
+             free -m | sed -n '1,2p'
+             ps -eo pid,rss,etimes,comm --sort=-rss | head -6
+             sleep 5
+           done) &
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Before CodeQL
+        run: free -m; df -h /
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
+      - name: After CodeQL init
+        run: free -m
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:javascript-typescript"
+          output: sarif-results
+          upload: never
+      - name: After CodeQL analyze
+        if: always()
+        run: free -m; df -h /; ls -la sarif-results 2>/dev/null || true
