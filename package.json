@@ -11,15 +11,14 @@
     "node": ">=20"
   },
   "scripts": {
-    "build:assets": "node scripts/copy-mark.mjs",
     "dev:ui": "vite",
     "build:ui": "vite build",
     "build:electron": "tsc -p tsconfig.electron.json",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json",
     "test": "npm run build:electron && node scripts/pull-fix-selftest.mjs && node scripts/worktree-clean-selftest.mjs",
-    "build": "npm run build:assets && npm run typecheck && npm run build:ui && npm run build:electron",
+    "build": "npm run typecheck && npm run build:ui && npm run build:electron",
     "start": "npm run build && electron .",
-    "dev": "npm run build:assets && npm run build:electron && concurrently -k \"vite\" \"wait-on http://127.0.0.1:5173 && REPOES_DEV=1 REPOES_DEV_SERVER=http://127.0.0.1:5173 electron .\"",
+    "dev": "npm run build:electron && concurrently -k \"vite\" \"wait-on http://127.0.0.1:5173 && REPOES_DEV=1 REPOES_DEV_SERVER=http://127.0.0.1:5173 electron .\"",
     "pack:mac": "npm run build && electron-builder --mac",
     "pack:win": "npm run build && electron-builder --win",
     "pack": "npm run build && electron-builder --mac --win"
