@@ -1,10 +1,11 @@
 # Diagnostic run for finding 132: CodeQL drops on the repoessweep-msi self-hosted runner.
-# Manual only (workflow_dispatch). Streams memory and process stats to the job log while
+# Runs on pushes to fix/finding-132 only. Streams memory and process stats to the job log while
 # CodeQL runs, so the evidence is kept even if the runner dies.
 name: runner-diag
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [fix/finding-132]
 
 permissions:
   contents: read
