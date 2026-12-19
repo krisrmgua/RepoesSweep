@@ -1,0 +1,32 @@
+# Build, typecheck and self-tests for every pull request and push to main.
+# Runs on GitHub-hosted ubuntu-latest (free for public repos). Not on repoessweep-msi,
+# so a self-hosted runner outage cannot block merges.
+name: PR CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
