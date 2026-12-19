@@ -17,7 +17,12 @@ app.whenReady().then(async () => {
     callback({ cancel: !/^(file:|data:|devtools:)/.test(details.url) });
   });
   const output = path.join(root, 'docs/screenshots');
+  // Gallery images are committed. Everything else is a verification capture and goes to a gitignored folder.
+  const verification = path.join(output, 'verification');
+  const galleryShots = new Set(['menu-bar', 'overview', 'remote-branches', 'updates-filter', 'cleanup-filter', 'remote-filter',
+    'cleanup-confirmation', 'pull-fix-confirmation', 'remote-delete-confirmation', 'settings']);
   fs.mkdirSync(output, { recursive: true });
+  fs.mkdirSync(verification, { recursive: true });
   const errors = [];
   const preloadSource = fs.readFileSync(path.join(__dirname, 'screenshots/preload.cjs'), 'utf8');
   const fixtureRequire = "const fixture = require('./fixture.cjs');";
@@ -42,6 +47,7 @@ app.whenReady().then(async () => {
   win.webContents.send('capture:update', { mark: require('../dist-electron/trayIcon.js').headerMarkDataUrl(false) });
   await pause(500);
   const manifest = [];
+  const verificationManifest = [];
   const menu = await require('./screenshots/menu.cjs')(root, output);
   const menuItems = Array.isArray(menu) ? menu : [menu];
   manifest.push(...menuItems);
@@ -59,14 +65,16 @@ app.whenReady().then(async () => {
     if (shot.check && !await win.webContents.executeJavaScript(shot.check)) throw new Error(`${shot.name}: interaction assertion failed`);
     const png = await win.webContents.capturePage();
     if (png.isEmpty()) throw new Error(`Empty capture: ${shot.name}`);
-    fs.writeFileSync(path.join(output, `${shot.name}.png`), png.toPNG());
+    const isGallery = galleryShots.has(shot.name);
+    fs.writeFileSync(path.join(isGallery ? output : verification, `${shot.name}.png`), png.toPNG());
     const text = await win.webContents.executeJavaScript('document.body.innerText');
     if (/krisrmgua|krsimmons|\/Users\/kris\b|kkube\//i.test(text)) throw new Error('Personal data in screenshot');
-    manifest.push({ file: `${shot.name}.png`, caption: shot.caption, size: png.getSize() });
+    (isGallery ? manifest : verificationManifest).push({ file: `${shot.name}.png`, caption: shot.caption, size: png.getSize() });
     console.log(`Captured ${shot.name}`);
   }
   if (errors.length) throw new Error(errors.join('\n'));
   fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  fs.writeFileSync(path.join(verification, 'manifest.json'), JSON.stringify(verificationManifest, null, 2) + '\n');
   win.destroy();
   try { fs.rmSync(temporary, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
   catch { console.warn('Temporary Chromium cache will be cleared by the OS.'); }
