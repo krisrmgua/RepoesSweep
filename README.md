@@ -257,8 +257,8 @@ npm start       # build, then run Electron against dist/
 |---|---|
 | `electron/` | Main process: tray, panel window, git model, job queue, prefs |
 | `src/ui/` | Panel HTML, CSS, and TypeScript |
-| `assets/mark/` | Menu-bar mark layers (wings, diamond, outline, check), copied from `menubar/Resources/` at build |
-| `scripts/` | `install.sh` (macOS), `install.ps1` (Windows), `copy-mark.mjs` (copies the menu-bar icons into `assets/mark/`), `pull-fix-selftest.mjs` and `worktree-clean-selftest.mjs` (self-tests), `screenshots.cjs` and `menu-screenshots.cjs` (documentation screenshots) |
+| `assets/mark/` | Menu-bar mark layers (wings, diamond, outline, check). Source for the tray and for `menubar/make-app.sh` |
+| `scripts/` | `install.sh` (macOS), `install.ps1` (Windows), `pull-fix-selftest.mjs` and `worktree-clean-selftest.mjs` (self-tests), `screenshots.cjs` and `menu-screenshots.cjs` (documentation screenshots) |
 | `menubar/` | Legacy Swift Package Manager app (macOS only); see below |
 
 ### Legacy Swift app
