@@ -32,13 +32,12 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "assets/**/*",
       "package.json"
     ],
     "extraResources": [
       {
-        "from": "assets",
-        "to": "assets",
+        "from": "assets/mark",
+        "to": "assets/mark",
         "filter": [
           "**/*"
         ]
