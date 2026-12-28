@@ -44,6 +44,14 @@ jobs:
         with:
           node-version: "22"
 
+      # Release only what passes the tests. The release PR is opened with GITHUB_TOKEN, so pr-ci
+      # does not run on it; this step is the test gate for releases (task 58).
+      - name: Test before release
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm test
+
       - name: Bump patch
         id: ver
         run: |
