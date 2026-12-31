@@ -183,7 +183,7 @@ A stash created here is labeled `Repoes Sweep auto-stash` or `Repoes Sweep befor
 
 A clone is listed when it has local branches other than the primary branch.
 
-**Clean** and **Clean all** ask first. Clean checks out the primary branch (stashing local edits if needed), deletes every other local head with `git branch -D`, then pulls with `--ff-only`. It re-reads branches at clean time, so an already-gone name is not an error. Branches checked out in another worktree are reported and skipped. `-D` deletes the branch even when it is not merged. This does not delete anything on the remote.
+**Clean** and **Clean all** ask first. The Clean confirmation lists each branch on its own line, marks the ones not merged into the primary branch, and scrolls when there are many. Clean checks out the primary branch (stashing local edits if needed), deletes every other local head with `git branch -D`, then pulls with `--ff-only`. It re-reads branches at clean time, so an already-gone name is not an error. Branches checked out in another worktree are reported and skipped. `-D` deletes the branch even when it is not merged. This does not delete anything on the remote.
 
 A detached HEAD has its own **Clean**. On a linked worktree that removes the worktree with `git worktree remove` and leaves the main checkout alone. Git refuses when the worktree has uncommitted files or is locked, and the panel reports that instead of forcing the delete. On a normal checkout it checks out the primary branch and pulls.
 
